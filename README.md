@@ -10,7 +10,7 @@ Usé el dataset **Calidad del Aire en Colombia (Promedio Anual)**, publicado por
 Me concentré en **PM10** (partículas muy pequeñas que se respiran) con mediciones de 24 horas. Después de limpiar los datos (quité 13.938 registros repetidos) quedaron 2.269 mediciones. El dashboard tiene cuatro secciones: exploración de datos, visualizaciones, validación estadística y hallazgos. Los filtros de la izquierda permiten elegir departamento, tipo de estación, años y nivel de concentración.
 
 ## Captura del dashboard
-[captura_dashboard.png.png]
+![Captura del dashboard](captura_dashboard.png)
 
 ## Dashboard publicado
 [https://dashboard-pm10-colombia-hewycju4ts2p2uodlvihrz.streamlit.app/]
