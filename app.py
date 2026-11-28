@@ -228,14 +228,14 @@ with tab4:
     )
 
     TXT_QUE_SIGNIFICA = (
-        "- El nivel típico de PM10 en el país es moderado, pero hay estaciones por encima.\n"
+        "- La mayoría de las mediciones (48 %) está en nivel Alto y cerca del 14 % en Muy alto: el promedio del país (35,8) no es un nivel bajo.\n"
         "- Las estaciones fijas y las indicativas no son directamente comparables, porque pueden estar en lugares distintos y no medir lo mismo.\n"
         "- La mejora aparente puede deberse en parte a que se sumaron estaciones nuevas, no solo a que el aire esté más limpio.\n"
         "- Un lugar con promedio alto suele tener también días muy malos, no solo un promedio elevado."
     )
 
     TXT_QUE_RECOMIENDO = (
-        "- Revisar primero los departamentos con promedios más altos, los que muestra el gráfico de barras.\n"
+        "- Revisar con más atención las estaciones y departamentos con niveles Alto y Muy alto, que son más del 60 % de las mediciones.\n"
         "- Comparar la tendencia usando solo las estaciones que existen en todos los años, para saber si la mejora es real.\n"
         "- Comparar los promedios con la norma colombiana y con la guía de la OMS antes de decir que el aire es \"bueno\".\n"
         "- No sacar conclusiones sobre las causas con estos datos: solo muestran cuánto hay, no por qué."
