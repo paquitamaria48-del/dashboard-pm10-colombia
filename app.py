@@ -218,10 +218,28 @@ with tab4:
 
     # ✍️ ESCRIBE TUS TEXTOS AQUÍ (con tus propias palabras, sin jerga técnica).
     # Entre las cuatro respuestas deben sumar al menos 150 palabras.
-    TXT_QUE_ANALICE = "✍️ Escribe aquí qué datos analizaste, en lenguaje común."
-    TXT_QUE_ENCONTRE = "✍️ Escribe aquí tus hallazgos principales, sin términos técnicos."
-    TXT_QUE_SIGNIFICA = "✍️ Escribe aquí qué significa en la práctica cada hallazgo."
-    TXT_QUE_RECOMIENDO = "✍️ Escribe aquí recomendaciones concretas basadas en los datos."
+    TXT_QUE_ANALICE = "Analicé las mediciones de PM10, que son partículas pequeñas suspendidas en el aire. Las toman estaciones del IDEAM en distintos departamentos de Colombia, con promedios anuales por estación. Después de limpiar los datos (quité 13.938 registros repetidos) me quedé con 2.269 mediciones de 24 horas."
+
+    TXT_QUE_ENCONTRE = (
+        "- El promedio general fue de 35,81 µg/m³, con una mediana de 33,6.\n"
+        "- Las estaciones fijas midieron más contaminación (36,45) que las indicativas (30,96), y la diferencia no parece casualidad.\n"
+        "- El promedio anual bajó de 40,51 a 26,69 entre el primer y el último año. Al mismo tiempo, las estaciones pasaron de 112 a 173.\n"
+        "- Las estaciones con promedios altos también tienen picos altos (relación de 0,72)."
+    )
+
+    TXT_QUE_SIGNIFICA = (
+        "- El nivel típico de PM10 en el país es moderado, pero hay estaciones por encima.\n"
+        "- Las estaciones fijas y las indicativas no son directamente comparables, porque pueden estar en lugares distintos y no medir lo mismo.\n"
+        "- La mejora aparente puede deberse en parte a que se sumaron estaciones nuevas, no solo a que el aire esté más limpio.\n"
+        "- Un lugar con promedio alto suele tener también días muy malos, no solo un promedio elevado."
+    )
+
+    TXT_QUE_RECOMIENDO = (
+        "- Revisar primero los departamentos con promedios más altos, los que muestra el gráfico de barras.\n"
+        "- Comparar la tendencia usando solo las estaciones que existen en todos los años, para saber si la mejora es real.\n"
+        "- Comparar los promedios con la norma colombiana y con la guía de la OMS antes de decir que el aire es \"bueno\".\n"
+        "- No sacar conclusiones sobre las causas con estos datos: solo muestran cuánto hay, no por qué."
+    )
 
     st.subheader("1. ¿Qué analicé?")
     st.write(TXT_QUE_ANALICE)
@@ -243,3 +261,4 @@ with tab4:
     st.divider()
     st.caption("Fuente: IDEAM, datos abiertos (datos.gov.co). Angie Lorena Bernal Bohórquez · "
                "Programación para el análisis de datos · UNAD · Grupo 23.")
+    
