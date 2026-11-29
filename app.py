@@ -1,3 +1,6 @@
+### 3 Código final de `app.py`
+
+```python
 # ============================================================
 # Dashboard: Calidad del aire en Colombia - PM10 (24 horas)
 # Fuente de datos: IDEAM / datos.gov.co (Tarea 3, EDA)
@@ -19,25 +22,47 @@ st.set_page_config(
     layout="wide",
 )
 
-# Ruta del archivo de datos (funciona igual en tu computador y en Streamlit Cloud)
+# Ruta del archivo de datos (funciona igual en local y en Streamlit Cloud)
 RUTA_DATOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pm10_24h.csv")
 
-# Niveles de PM10 (los mismos cortes que usaste en la Tarea 3, Parte 2)
+# Niveles de PM10 (mismos cortes de la Tarea 3, Parte 2)
 CORTES = [0, 15, 30, 50, np.inf]
 NIVELES = ["Bajo (≤ 15)", "Moderado (15-30)", "Alto (30-50)", "Muy alto (> 50)"]
 COLORES_NIVEL = dict(zip(NIVELES, ["#2a9d8f", "#e9c46a", "#f4a261", "#e76f51"]))
 
 
-# ---------- Carga de datos ----------
+# ---------- Carga de datos y cálculos globales en caché ----------
 @st.cache_data  # guarda los datos en memoria para que la app no los recargue cada vez
 def cargar_datos():
     df = pd.read_csv(RUTA_DATOS)
-    df["tipo_de_estaci_n"] = df["tipo_de_estaci_n"].fillna("Sin dato")
+    # Se estandarizan los textos para que espacios accidentales no dividan categorías
+    df["tipo_de_estaci_n"] = df["tipo_de_estaci_n"].fillna("Sin dato").astype(str).str.strip()
+    df["tipo_de_estaci_n"] = df["tipo_de_estaci_n"].replace({"": "Sin dato"})
     df["nivel_pm10"] = pd.cut(df["promedio"], bins=CORTES, labels=NIVELES, include_lowest=True)
     return df
 
 
+@st.cache_data  # la prueba usa todos los datos, así que no cambia con los filtros
+def calcular_prueba_estaciones(df_base):
+    fijas = df_base.loc[df_base["tipo_de_estaci_n"] == "Fija", "promedio"].dropna()
+    indicativas = df_base.loc[df_base["tipo_de_estaci_n"] == "Indicativa", "promedio"].dropna()
+    # Validación: la prueba necesita al menos 2 datos por grupo
+    if len(fijas) < 2 or len(indicativas) < 2:
+        return None
+    t_stat, p_valor = stats.ttest_ind(fijas, indicativas, equal_var=False)
+    return {
+        "n_fijas": int(len(fijas)),
+        "n_indicativas": int(len(indicativas)),
+        "media_fijas": float(fijas.mean()),
+        "media_indicativas": float(indicativas.mean()),
+        "diferencia": float(fijas.mean() - indicativas.mean()),
+        "t_stat": float(t_stat),
+        "p_valor": float(p_valor),
+    }
+
+
 df = cargar_datos()
+resultado_ttest = calcular_prueba_estaciones(df)
 
 
 # ---------- Funciones que dibujan los gráficos ----------
@@ -47,6 +72,7 @@ def grafico_tendencia(datos):
     fig, ax = plt.subplots(figsize=(8, 4.5))
     ax.plot(por_anio.index, por_anio["mean"], marker="o", label="Promedio del año")
     ax.plot(por_anio.index, por_anio["median"], marker="s", linestyle=":", label="Valor típico (mediana)")
+    ax.axhline(50, color="#d9534f", linestyle="--", linewidth=1.1, label="Umbral de referencia (50 µg/m³)")
     ax.set_title("¿Cómo ha cambiado la contaminación por PM10 con los años?")
     ax.set_xlabel("Año")
     ax.set_ylabel("PM10 (µg/m³)")
@@ -62,8 +88,8 @@ def grafico_cajas(datos):
     fig, ax = plt.subplots(figsize=(6, 4.5))
     sns.boxplot(data=datos, x="tipo_de_estaci_n", y="promedio",
                 hue="tipo_de_estaci_n", palette="Set2", legend=False, ax=ax)
-    ax.set_title("PM10 según el tipo de estación de medición")
-    ax.set_xlabel("Tipo de estación")
+    ax.set_title("PM10 según el tipo de estación (Fija vs. Indicativa)")
+    ax.set_xlabel("Tipo de estación (no incluye 'Sin dato')")
     ax.set_ylabel("PM10 promedio (µg/m³)")
     ax.grid(axis="y", alpha=0.3)
     return fig
@@ -168,12 +194,13 @@ with tab1:
         "promedio": "PM10 promedio (µg/m³)", "percentil_98": "Picos de PM10 (µg/m³)",
         "nivel_pm10": "Nivel",
     })
-    st.dataframe(tabla, hide_index=True)
+    st.dataframe(tabla, hide_index=True, use_container_width=True)
 
 # ===== 2. Visualizaciones =====
 with tab2:
     st.header("Visualizaciones")
-    st.caption("Todos los gráficos se actualizan con los filtros de la izquierda.")
+    st.caption("Todos los gráficos se actualizan con los filtros de la izquierda. "
+               "La línea roja punteada del gráfico de tendencia es un umbral de referencia (50 µg/m³).")
     col_a, col_b = st.columns(2)
     with col_a:
         mostrar(grafico_tendencia(df_f))
@@ -191,34 +218,47 @@ with tab3:
     st.markdown(
         "**Pregunta:** ¿las estaciones fijas y las indicativas registran, en promedio, "
         "el mismo nivel de PM10? Para responderla se comparan los dos grupos con una "
-        "*prueba t* (la misma de la Tarea 3, calculada con **todos** los datos, sin filtros)."
+        "*prueba t* (la misma de la Tarea 3), que revisa si la diferencia es mayor que la "
+        "variación normal entre mediciones. Se calcula con **todos** los datos, sin filtros, "
+        "para que la comparación sea representativa y no cambie al mover los filtros."
     )
-    fijas = df.loc[df["tipo_de_estaci_n"] == "Fija", "promedio"]
-    indicativas = df.loc[df["tipo_de_estaci_n"] == "Indicativa", "promedio"]
-    t_stat, p_valor = stats.ttest_ind(fijas, indicativas, equal_var=False)
 
-    m1, m2, m3 = st.columns(3)
-    m1.metric("Estaciones fijas", f"{fijas.mean():.1f} µg/m³", help=f"{len(fijas)} registros")
-    m2.metric("Estaciones indicativas", f"{indicativas.mean():.1f} µg/m³", help=f"{len(indicativas)} registros")
-    m3.metric("Diferencia", f"{fijas.mean() - indicativas.mean():.1f} µg/m³")
-
-    if p_valor < 0.05:
-        st.success(
-            f"La diferencia entre los dos tipos de estación **no parece ser casualidad**: "
-            f"en promedio, las estaciones fijas registran {fijas.mean() - indicativas.mean():.1f} µg/m³ más. "
-            "Esto no explica *por qué* ocurre (puede depender de dónde está cada estación)."
-        )
+    if resultado_ttest is None:
+        st.info("No hay suficientes registros en ambos tipos de estación para realizar la prueba.")
     else:
-        st.info("La diferencia entre los dos tipos de estación es pequeña y podría deberse al azar.")
-    st.caption(f"Dato técnico para quien lo necesite: p = {p_valor:.2e} (se considera significativo si es menor que 0,05).")
+        n_f = resultado_ttest["n_fijas"]
+        n_i = resultado_ttest["n_indicativas"]
+        m_f = resultado_ttest["media_fijas"]
+        m_i = resultado_ttest["media_indicativas"]
+        diff = resultado_ttest["diferencia"]
+        p_valor = resultado_ttest["p_valor"]
+
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Estaciones fijas", f"{m_f:.1f} µg/m³", help=f"{n_f} registros")
+        m2.metric("Estaciones indicativas", f"{m_i:.1f} µg/m³", help=f"{n_i} registros")
+        m3.metric("Diferencia", f"{diff:.1f} µg/m³")
+
+        if p_valor < 0.05:
+            st.success(
+                f"La diferencia entre los dos tipos de estación **no parece ser casualidad**: "
+                f"en promedio, las estaciones fijas registran {diff:.1f} µg/m³ más. "
+                "Esto no explica *por qué* ocurre (puede depender de dónde está cada estación)."
+            )
+        else:
+            st.info("La diferencia entre los dos tipos de estación es pequeña y podría deberse al azar.")
+        st.caption(f"Dato técnico para quien lo necesite: p = {p_valor:.2e} "
+                   "(se considera significativo si es menor que 0,05).")
 
 # ===== 4. Hallazgos =====
 with tab4:
     st.header("Hallazgos: acerca del análisis")
 
-    # ✍️ ESCRIBE TUS TEXTOS AQUÍ (con tus propias palabras, sin jerga técnica).
-    # Entre las cuatro respuestas deben sumar al menos 150 palabras.
-    TXT_QUE_ANALICE = "Analicé las mediciones de PM10, que son partículas pequeñas suspendidas en el aire. Las toman estaciones del IDEAM en distintos departamentos de Colombia, con promedios anuales por estación. Después de limpiar los datos (quité 13.938 registros repetidos) me quedé con 2.269 mediciones de 24 horas."
+    TXT_QUE_ANALICE = (
+        "Analicé las mediciones de PM10, que son partículas pequeñas suspendidas en el aire. "
+        "Las toman estaciones del IDEAM en distintos departamentos de Colombia, con promedios "
+        "anuales por estación. Después de limpiar los datos (quité 13.938 registros repetidos) "
+        "me quedé con 2.269 mediciones de 24 horas."
+    )
 
     TXT_QUE_ENCONTRE = (
         "- El promedio general fue de 35,81 µg/m³, con una mediana de 33,6.\n"
@@ -261,4 +301,4 @@ with tab4:
     st.divider()
     st.caption("Fuente: IDEAM, datos abiertos (datos.gov.co). Angie Lorena Bernal Bohórquez · "
                "Programación para el análisis de datos · UNAD · Grupo 23.")
-    
+
