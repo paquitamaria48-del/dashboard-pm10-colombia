@@ -1,6 +1,3 @@
-### 3 Código final de `app.py`
-
-```python
 # ============================================================
 # Dashboard: Calidad del aire en Colombia - PM10 (24 horas)
 # Fuente de datos: IDEAM / datos.gov.co (Tarea 3, EDA)
