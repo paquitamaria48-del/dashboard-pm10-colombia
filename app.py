@@ -260,15 +260,13 @@ with tab4:
     TXT_QUE_ENCONTRE = (
         "- El promedio general fue de 35,81 µg/m³, con una mediana de 33,6.\n"
         "- Las estaciones fijas midieron más contaminación (36,45) que las indicativas (30,96), y la diferencia no parece casualidad.\n"
-        "- El promedio anual bajó de 40,51 a 26,69 entre el primer y el último año. Al mismo tiempo, las estaciones pasaron de 112 a 173.\n"
-        "- Las estaciones con promedios altos también tienen picos altos (relación de 0,72)."
+        "- El promedio anual bajó de 40,51 a 26,69 entre el primer y el último año. Al mismo tiempo, las estaciones pasaron de 112 a 173."
     )
 
     TXT_QUE_SIGNIFICA = (
         "- La mayoría de las mediciones (48 %) está en nivel Alto y cerca del 14 % en Muy alto: el promedio del país (35,8) no es un nivel bajo.\n"
         "- Las estaciones fijas y las indicativas no son directamente comparables, porque pueden estar en lugares distintos y no medir lo mismo.\n"
-        "- La mejora aparente puede deberse en parte a que se sumaron estaciones nuevas, no solo a que el aire esté más limpio.\n"
-        "- Un lugar con promedio alto suele tener también días muy malos, no solo un promedio elevado."
+        "- La mejora aparente puede deberse en parte a que se sumaron estaciones nuevas, no solo a que el aire esté más limpio."
     )
 
     TXT_QUE_RECOMIENDO = (
@@ -278,10 +276,21 @@ with tab4:
         "- No sacar conclusiones sobre las causas con estos datos: solo muestran cuánto hay, no por qué."
     )
 
+    TXT_CORRELACION = (
+        "Con base en las 2.269 mediciones del IDEAM, en las estaciones donde el promedio anual de PM10 "
+        "es alto, los días más contaminados del año también suelen ser muy altos. Esta relación es fuerte "
+        "(0,72, en una escala donde 0 significa que no hay relación y 1 que los dos datos suben siempre "
+        "juntos). Los datos muestran que ambos van de la mano, pero no explican por qué ni qué causa la "
+        "contaminación. Para decidir dónde actuar primero, conviene revisar las estaciones con promedio "
+        "más alto, porque en ellas es más probable que haya episodios críticos."
+    )
+
     st.subheader("1. ¿Qué analicé?")
     st.write(TXT_QUE_ANALICE)
     st.subheader("2. ¿Qué encontré?")
     st.write(TXT_QUE_ENCONTRE)
+    st.markdown("**¿Los promedios altos esconden picos altos?**")
+    st.write(TXT_CORRELACION)
 
     # Dos gráficos que ilustran los hallazgos (con todos los datos, sin filtros)
     g1, g2 = st.columns(2)
@@ -298,4 +307,3 @@ with tab4:
     st.divider()
     st.caption("Fuente: IDEAM, datos abiertos (datos.gov.co). Angie Lorena Bernal Bohórquez · "
                "Programación para el análisis de datos · UNAD · Grupo 23.")
-
